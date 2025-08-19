@@ -1,4 +1,7 @@
-#let open-title-page(settings: ()) = {
+#let title-page(
+  settings: (),
+  metadata: (),
+  content) = {
   set page(
     paper: "a4",
     margin: (left: 30mm, right: 30mm, top: 40mm, bottom: 40mm),
@@ -8,96 +11,58 @@
   )
 
   set text(
-    font: settings.font-body, 
-    size: settings.font-body-size, 
+    font: settings.font-body,
+    size: settings.font-body-size,
     lang: "en"
   )
 
   set par(leading: 1em)
-}
 
-#let finish-title-page(
-  settings: (),
-  degree: "",
-  program: "",
-  title: "",
-  subtitle: "",
-  title-german: "",
-  subtitle-german: "",
-  author: "",
-  matriculation-number: "",
-  place-of-work: "",
-  supervisor: "",
-  advisor: "",
-  start-date: none,
-  submission-date: none,
-) = {
+  content
 
   v(5mm)
   align(center, text(font: settings.font-heading, 1.9em, weight: 700, "University of Applied Sciences Karlsruhe"))
-  
+
   v(15mm)
 
-  align(center, text(font: settings.font-heading, 1.5em, weight: 100, degree + "’s Thesis in " + program))
+  align(center, text(font: settings.font-heading, 1.5em, weight: 100, metadata.degree + " in " + metadata.program))
   v(8mm)
 
-  if title-german.len() > 0 {
-    if subtitle.len() > 0 or subtitle-german.len() > 0 {
-      align(center, text(font: settings.font-heading, 1.2em, weight: 700, title))
-      align(center, text(font: settings.font-heading, 1.2em, weight: 500, subtitle))
-      v(10mm)
-      align(center, text(font: settings.font-heading, 1.2em, weight: 700, title-german))
-      align(center, text(font: settings.font-heading, 1.2em, weight: 500, subtitle-german))  
-    } else {
-      align(center, text(font: settings.font-heading, 1.4em, weight: 700, title))
-      v(10mm)
-      align(center, text(font: settings.font-heading, 1.4em, weight: 700, title-german))
-    }
+  if (metadata.title.main.len() > 0 and metadata.subtitle.main.len() > 0
+    and metadata.title.secondary.len() > 0 and metadata.subtitle.secondary.len() > 0) {
+     align(center, text(font: settings.font-heading, 1.2em, weight: 700, metadata.title.main))
+     align(center, text(font: settings.font-heading, 1.2em, weight: 500, metadata.subtitle.main))
+     v(10mm)
+     align(center, text(font: settings.font-heading, 1.2em, weight: 700, metadata.title.secondary))
+     align(center, text(font: settings.font-heading, 1.2em, weight: 500, metadata.subtitle.secondary))
+  } else if (metadata.title.main.len() > 0 and metadata.subtitle.main.len() > 0) {
+    align(center, text(font: settings.font-heading, 1.8em, weight: 700, metadata.title.main))
+    v(5mm)
+    align(center, text(font: settings.font-heading, 1.4em, weight: 500, metadata.subtitle.main))
+  } else if (metadata.title.main.len() > 0 and metadata.title.secondary.len() > 0) {
+    align(center, text(font: settings.font-heading, 1.4em, weight: 700, metadata.title.main))
+    v(5mm)
+    align(center, text(font: settings.font-heading, 1.4em, weight: 700, metadata.title.secondary))
   } else {
-    if subtitle.len() > 0 {
-      align(center, text(font: settings.font-heading, 1.8em, weight: 700, title))
-      v(5mm)
-      align(center, text(font: settings.font-heading, 1.4em, weight: 500, subtitle))
-    } else {
-      align(center, text(font: settings.font-heading, 2.0em, weight: 700, title))
-    }
-    
+    align(center, text(font: settings.font-heading, 2.0em, weight: 700, metadata.title.main))
   }
 
-  if advisor.len() > 0 {
-    pad(
-      top: 3em,
-      right: 10%,
-      left: 10%,
-      grid(
-        columns: (3fr, 3fr),
-        gutter: 1em,
-        strong("Author: "), author,
-        strong("Matriculation Number: "), matriculation-number,
-        strong("Place of Work: "), place-of-work,
-        strong("Supervisor: "), supervisor,
-        strong("Advisor: "), advisor,
-        strong("Start Date: "), start-date,
-        strong("Submission Date: "), submission-date,
-      )
+  pad(
+    top: 3em,
+    right: 10%,
+    left: 10%,
+    grid(
+      columns: (3fr, 3fr),
+      gutter: 1em,
+      strong("Author: "), metadata.author,
+      strong("Matriculation Number: "), metadata.matriculation-number,
+      if metadata.place-of-work != "" [#strong("Place of Work: ")], [#metadata.place-of-work],
+      strong("Supervisor: "), metadata.supervisor,
+      if metadata.advisor != "" [#strong("Advisor: ")], [#metadata.advisor],
+      if metadata.start-date != "" [#strong("Start Date: ")], [#metadata.start-date],
+      if metadata.submission-date != "" [#strong("Submission Date: ")], [#metadata.submission-date],
     )
-  } else {
-    pad(
-      top: 3em,
-      right: 10%,
-      left: 10%,
-      grid(
-        columns: (3fr, 3fr),
-        gutter: 1em,
-        strong("Author: "), author,
-        strong("Matriculation Number: "), matriculation-number,
-        strong("Place of Work: "), place-of-work,
-        strong("Supervisor: "), supervisor,
-        strong("Start Date: "), start-date,
-        strong("Submission Date: "), submission-date,
-      )
-    )
-  }
+  )
 
   pagebreak()
 }
